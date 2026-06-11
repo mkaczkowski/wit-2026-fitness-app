@@ -1,0 +1,225 @@
+{
+  "app": "WIT Fitness",
+  "device": "iPhone (iOS Simulator)",
+  "capture": "Manual screenshots",
+  "driver": "Manual capture, one image folder per run",
+  "familyOrder": [
+    "home",
+    "list",
+    "detail",
+    "form",
+    "editor",
+    "summary",
+    "calendar",
+    "stats",
+    "picker",
+    "sheet",
+    "menu",
+    "alert",
+    "empty"
+  ],
+  "familyLabels": {
+    "home": "Dashboards",
+    "list": "Lists",
+    "detail": "Details",
+    "form": "Forms",
+    "editor": "Editors",
+    "summary": "Summaries",
+    "calendar": "Calendar",
+    "stats": "Diagrams",
+    "picker": "Pickers",
+    "sheet": "Sheets",
+    "menu": "Menus",
+    "alert": "Alerts",
+    "empty": "Empty / stub"
+  },
+  "notCaptured": [
+    "<b>Session detail</b> (history/[sessionId] read-only view) — route exists but no screenshot has been supplied yet.",
+    "<b>New exercise form</b> (new-exercise.tsx) — route exists but no screenshot has been supplied yet."
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "num": "01",
+      "title": "Home",
+      "desc": "Entry tab: greeting and quick start into a workout."
+    },
+    {
+      "id": "f2",
+      "num": "02",
+      "title": "Exercises",
+      "desc": "Exercise catalogue with search, the detail screen, and the edit form."
+    },
+    {
+      "id": "f3",
+      "num": "03",
+      "title": "History",
+      "desc": "Completed-session timeline (empty state when nothing is logged yet)."
+    },
+    {
+      "id": "f4",
+      "num": "04",
+      "title": "Workout",
+      "desc": "Active session: started state, add-exercise picker, logged sets, and the end-of-workout summary."
+    }
+  ],
+  "screens": [
+    {
+      "id": "1_home",
+      "flow": "f1",
+      "family": "home",
+      "title": "Home",
+      "state": "Greeting, subtitle, and quick start into a workout.",
+      "route": "(tabs)/index.tsx"
+    },
+    {
+      "id": "2_excercises",
+      "flow": "f2",
+      "family": "list",
+      "title": "Exercises list",
+      "state": "Searchable exercise catalogue with rows.",
+      "route": "(tabs)/exercises.tsx"
+    },
+    {
+      "id": "8_excercise",
+      "flow": "f2",
+      "family": "detail",
+      "title": "Exercise detail",
+      "state": "Single exercise: name, info, favourite / edit actions.",
+      "route": "detail.tsx"
+    },
+    {
+      "id": "9_excercise_edit",
+      "flow": "f2",
+      "family": "form",
+      "title": "Edit exercise",
+      "state": "Pre-filled edit form for an existing exercise.",
+      "route": "edit-exercise.tsx"
+    },
+    {
+      "id": "3_history",
+      "flow": "f3",
+      "family": "list",
+      "title": "History timeline",
+      "state": "Completed workouts (or the empty state when none logged).",
+      "route": "(tabs)/history.tsx"
+    },
+    {
+      "id": "4_workout",
+      "flow": "f4",
+      "family": "editor",
+      "title": "Workout started",
+      "state": "Active session with no exercises yet, add-exercise CTA.",
+      "route": "session.tsx"
+    },
+    {
+      "id": "5_workout-excercises",
+      "flow": "f4",
+      "family": "picker",
+      "title": "Add exercises",
+      "tag": "modal",
+      "tagClass": "modal",
+      "state": "Exercise picker pushed from the active session.",
+      "route": "exercise-picker.tsx"
+    },
+    {
+      "id": "6_workout-logs",
+      "flow": "f4",
+      "family": "editor",
+      "title": "Workout with sets",
+      "state": "Active session with logged sets, finish action.",
+      "route": "session.tsx"
+    },
+    {
+      "id": "7_workout-summary",
+      "flow": "f4",
+      "family": "summary",
+      "title": "Workout summary",
+      "state": "End-of-workout totals, Save Workout / Resume.",
+      "route": "session-summary.tsx"
+    },
+    {
+      "id": "1_home-dark",
+      "flow": "f1",
+      "family": "home",
+      "appearance": "dark",
+      "title": "Home (dark)",
+      "state": "Dark appearance of the Home tab.",
+      "route": "(tabs)/index.tsx"
+    },
+    {
+      "id": "2_excercises-dark",
+      "flow": "f2",
+      "family": "list",
+      "appearance": "dark",
+      "title": "Exercises list (dark)",
+      "state": "Dark appearance of the exercise catalogue.",
+      "route": "(tabs)/exercises.tsx"
+    },
+    {
+      "id": "8_excercise-dark",
+      "flow": "f2",
+      "family": "detail",
+      "appearance": "dark",
+      "title": "Exercise detail (dark)",
+      "state": "Dark appearance of the exercise detail screen.",
+      "route": "detail.tsx"
+    },
+    {
+      "id": "9_excercise_edit-dark",
+      "flow": "f2",
+      "family": "form",
+      "appearance": "dark",
+      "title": "Edit exercise (dark)",
+      "state": "Dark appearance of the edit-exercise form.",
+      "route": "edit-exercise.tsx"
+    },
+    {
+      "id": "3_history-dark",
+      "flow": "f3",
+      "family": "list",
+      "appearance": "dark",
+      "title": "History timeline (dark)",
+      "state": "Dark appearance of the history timeline.",
+      "route": "(tabs)/history.tsx"
+    },
+    {
+      "id": "4_workout-dark",
+      "flow": "f4",
+      "family": "editor",
+      "appearance": "dark",
+      "title": "Workout started (dark)",
+      "state": "Dark appearance of the started session.",
+      "route": "session.tsx"
+    },
+    {
+      "id": "5_workout-excercises-dark",
+      "flow": "f4",
+      "family": "picker",
+      "appearance": "dark",
+      "title": "Add exercises (dark)",
+      "tag": "modal",
+      "tagClass": "modal",
+      "state": "Dark appearance of the session exercise picker.",
+      "route": "exercise-picker.tsx"
+    },
+    {
+      "id": "6_workout-logs-dark",
+      "flow": "f4",
+      "family": "editor",
+      "appearance": "dark",
+      "title": "Workout with sets (dark)",
+      "state": "Dark appearance of the active session with logged sets.",
+      "route": "session.tsx"
+    },
+    {
+      "id": "7_workout-summary-dark",
+      "flow": "f4",
+      "family": "summary",
+      "appearance": "dark",
+      "title": "Workout summary (dark)",
+      "state": "Dark appearance of the end-of-workout summary.",
+      "route": "session-summary.tsx"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `sessions` ADD `exercise_ids` text DEFAULT '[]' NOT NULL;

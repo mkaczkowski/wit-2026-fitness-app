@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WIT Fitness: Visual Screen Inventory</title>
+<style>
+  :root{
+    --bg:#f5f5f7; --card:#fff; --ink:#1c1c1e; --muted:#76767e;
+    --line:#e6e6ea; --line-soft:#eeeef1;
+    --accent:#4f46e5; --accent-soft:#eef0ff; --accent-ink:#3730a3;
+    --warn:#b45309; --warn-soft:#fef3c7;
+    --shadow:0 1px 2px rgba(20,20,30,.04), 0 4px 16px rgba(20,20,30,.05);
+    --shadow-lg:0 24px 60px rgba(10,10,20,.5);
+    --shot-w:248px; --radius:16px; --bar-h:120px;
+  }
+  body.size-s{--shot-w:176px}
+  body.size-l{--shot-w:330px}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+
+  header.page{padding:28px 32px 20px;background:
+    radial-gradient(820px 300px at 92% -130px,#e7eaff 0%,rgba(231,234,255,0) 68%),
+    radial-gradient(640px 240px at -4% -90px,#eef0ff 0%,rgba(238,240,255,0) 70%),#fff;
+    border-bottom:1px solid var(--line)}
+  .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+  .hero-main{min-width:300px}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  header.page h1{margin:0 0 10px;font-size:33px;letter-spacing:-.03em;font-weight:800;display:flex;align-items:center;gap:11px;line-height:1}
+  header.page h1 .os{font-size:11.5px;font-weight:700;letter-spacing:.03em;color:var(--accent-ink);background:var(--accent-soft);border:1px solid #dfe2ff;border-radius:999px;padding:4px 11px}
+  header.page p.lede{margin:0 0 14px;color:#52525b;max-width:58ch;font-size:14px;line-height:1.5}
+  .buildline{display:flex;flex-wrap:wrap;align-items:center;gap:9px 20px;font-size:12.5px;color:#52525b}
+  .buildline .bi{display:inline-flex;align-items:center;gap:7px}
+  .buildline .bi svg{width:14px;height:14px;color:var(--accent);opacity:.9;flex:0 0 auto}
+  .buildline .bi b{color:#3f3f46;font-weight:600}
+  .buildline .bi .mut{color:var(--muted)}
+  .buildline .bi code{font:10.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);
+    border:1px solid var(--line-soft);border-radius:5px;padding:2px 6px;color:#6b6b73}
+  .buildline .bi .badge{font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--accent-ink);background:var(--accent-soft);border:1px solid #e2e5ff;border-radius:5px;padding:1px 6px}
+  .stats{display:flex;align-items:stretch}
+  .stat{padding:2px 22px;text-align:center;border-left:1px solid var(--line)}
+  .stat:first-child{border-left:0}
+  .stat .n{font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+  .stat .l{margin-top:7px;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .stat.stat-changed{cursor:pointer;border-radius:12px;transition:.12s}
+  .stat.stat-changed:hover{background:var(--warn-soft)}
+  .stat.stat-changed .n{color:var(--warn)}
+  .stat.stat-changed .l{color:var(--warn)}
+  .stat.stat-changed.active{background:var(--warn-soft)}
+  details.notcaptured{margin-top:18px}
+  details.notcaptured summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;color:#52525b;list-style:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;transition:.12s}
+  details.notcaptured summary:hover{border-color:#c9c9d2}
+  details.notcaptured summary b{color:var(--ink);font-weight:700}
+  details.notcaptured summary::-webkit-details-marker{display:none}
+  details.notcaptured summary::after{content:"▸";color:var(--muted)}
+  details.notcaptured[open] summary::after{content:"▾"}
+  details.notcaptured ul{margin:12px 0 2px;padding:15px 20px;color:#52525b;font-size:13px;columns:2;column-gap:36px;
+    background:#fbfbfd;border:1px solid var(--line);border-radius:14px;max-width:96ch;list-style:disc;list-style-position:inside}
+  @media(max-width:760px){details.notcaptured ul{columns:1}}
+  details.notcaptured li{margin:4px 0;break-inside:avoid}
+
+  .toolbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--line)}
+  .toolbar .row{display:flex;align-items:center;gap:8px;padding:9px 18px;max-width:1640px;margin:0 auto}
+  .toolbar .row.nav{flex-wrap:wrap;padding-bottom:7px}
+  .toolbar .row.ctl{border-top:1px solid var(--line-soft);padding-top:8px;padding-bottom:9px;flex-wrap:wrap}
+  nav.flows{display:flex;flex-wrap:wrap;gap:3px}
+  nav.flows a{text-decoration:none;color:#52525b;font-size:13px;font-weight:500;padding:6px 11px;border-radius:9px;white-space:nowrap;display:flex;gap:7px;align-items:center;transition:.12s}
+  nav.flows a .c{font-size:11px;color:var(--muted);background:var(--bg);border-radius:6px;padding:0 6px;font-variant-numeric:tabular-nums}
+  nav.flows a:hover{background:var(--accent-soft);color:var(--accent-ink)}
+  nav.flows a.active{background:var(--accent);color:#fff}
+  nav.flows a.active .c{background:rgba(255,255,255,.22);color:#fff}
+
+  .label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-right:2px}
+  .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:600;color:#52525b;padding:5px 12px;border-radius:8px;cursor:pointer;transition:.12s}
+  .seg button.on{background:#fff;color:var(--accent-ink);box-shadow:var(--shadow)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{border:1px solid var(--line);background:#fff;font:inherit;font-size:12.5px;font-weight:500;color:#52525b;padding:5px 12px;border-radius:999px;cursor:pointer;transition:.12s;display:flex;gap:6px;align-items:center}
+  .chips button .c{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .chips button:hover{border-color:#c9c9d2}
+  .chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chips button.on .c{color:rgba(255,255,255,.8)}
+  select.run{font:inherit;font-size:12.5px;font-weight:600;color:#3f3f46;background:#fff;border:1px solid var(--line);border-radius:9px;padding:5px 9px;cursor:pointer}
+  .spacer{flex:1}
+  .count{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .count b{color:var(--ink)}
+
+  main{padding:6px 32px 80px;max-width:1640px;margin:0 auto}
+  section.flow{padding-top:38px}
+  section.flow.empty{display:none}
+  section.flow > h2{font-size:20px;margin:0 0 3px;letter-spacing:-.015em;font-weight:700;display:flex;align-items:baseline;gap:11px;scroll-margin-top:var(--bar-h)}
+  section.flow > h2 .num{color:#fff;background:var(--accent);font-variant-numeric:tabular-nums;font-size:13px;border-radius:8px;padding:3px 9px;font-weight:700}
+  section.flow > p.desc{margin:5px 0 20px;color:var(--muted);font-size:13.5px;max-width:90ch}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--shot-w),1fr));gap:24px 22px;align-items:start}
+  /* Flat layout: dissolve the per-flow section + grid boxes so every visible card
+     flows into one continuous grid (no grouping). display:contents keeps the card
+     nodes in place, so the viewer / blink keep working unchanged. */
+  body.flat .toolbar .row.nav{display:none}
+  body.flat section.flow{display:contents}
+  body.flat section.flow > h2, body.flat section.flow > p.desc{display:none}
+  body.flat section.flow > .grid{display:contents}
+  body.flat main{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--shot-w),1fr));gap:24px 22px;align-items:start;padding-top:38px}
+  figure.card{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:.15s}
+  figure.card.hide{display:none}
+  figure.card:hover{box-shadow:0 2px 6px rgba(20,20,30,.06),0 12px 30px rgba(20,20,30,.09);transform:translateY(-2px)}
+  figure.card .shot{position:relative;background:linear-gradient(135deg,#fafafb 0%,#f1f1f4 100%);display:flex;justify-content:center;cursor:zoom-in;padding:14px 14px 0}
+  figure.card.dark .shot{background:linear-gradient(135deg,#23232a 0%,#15151a 100%)}
+  figure.card img{width:100%;height:auto;display:block;border-radius:12px 12px 0 0;box-shadow:0 6px 18px rgba(10,10,20,.14);border:1px solid rgba(0,0,0,.06)}
+  figure.card .badges{position:absolute;top:20px;left:20px;display:flex;gap:5px}
+  .vbadge{font-size:10.5px;font-weight:700;color:#fff;background:rgba(28,28,32,.6);border-radius:6px;padding:2px 7px;letter-spacing:.02em}
+  .vbadge.changed{background:var(--warn)}
+  figure.card .zoom{position:absolute;top:20px;right:20px;width:28px;height:28px;border-radius:8px;background:rgba(28,28,32,.55);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;transition:.12s;font-size:14px}
+  figure.card:hover .zoom{opacity:1}
+  figcaption{padding:11px 13px 13px;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:5px;flex:1}
+  figcaption .title{font-weight:600;font-size:13.5px;line-height:1.35}
+  figcaption .state{color:var(--muted);font-size:12px;line-height:1.45;flex:1}
+  figcaption code{font:11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line-soft);border-radius:6px;padding:2px 7px;color:#52525b;word-break:break-all;align-self:flex-start}
+  .tag{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+  .tag.sheet{background:#dcfce7;color:#166534}
+  .tag.menu{background:#fef3c7;color:#92400e}
+  .tag.alert{background:#fee2e2;color:#991b1b}
+  .tag.modal{background:#e0e7ff;color:#3730a3}
+  footer{padding:34px 32px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);background:#fff}
+
+  /* lightbox */
+  .lb{position:fixed;inset:0;z-index:100;background:rgba(12,12,16,.92);display:none;flex-direction:column;backdrop-filter:blur(2px)}
+  .lb.open{display:flex}
+  .lb-top{display:flex;align-items:center;gap:14px;padding:14px 20px;color:#e7e7ea;flex:0 0 auto;flex-wrap:wrap}
+  .lb-top .lb-title{font-weight:600;font-size:14.5px}
+  .lb-top code{font:11px/1 ui-monospace,Menlo,monospace;color:#b9b9c2;background:rgba(255,255,255,.08);padding:3px 8px;border-radius:6px}
+  .lb-top .lb-pos{font-size:12.5px;color:#9a9aa3;font-variant-numeric:tabular-nums}
+  .lb-ver{display:flex;align-items:center;gap:8px;margin-left:auto}
+  .lb-ver select{font:inherit;font-size:12px;font-weight:600;color:#e7e7ea;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:4px 8px}
+  .lb-blink{font:inherit;font-size:12.5px;font-weight:600;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 12px;cursor:pointer;transition:.12s}
+  .lb-blink:hover:not(:disabled){background:rgba(255,255,255,.22)}
+  .lb-blink.on{background:var(--warn);border-color:var(--warn)}
+  .lb-blink:disabled{opacity:.4;cursor:not-allowed}
+  .lb-top .x{cursor:pointer;color:#cfcfd6;font-size:24px;line-height:1;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px}
+  .lb-top .x:hover{background:rgba(255,255,255,.1)}
+  .lb-body{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px 10px;min-height:0}
+  .lb-stage{flex:1;display:flex;align-items:center;justify-content:center;gap:22px;min-height:0}
+  .lb-pane{margin:0;display:flex;flex-direction:column;align-items:center;gap:9px;min-height:0;flex:0 1 auto}
+  .lb-pane img{max-height:80vh;max-width:min(440px,86vw);width:auto;height:auto;border-radius:18px;box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.08)}
+  .lb-cap{display:none;font-size:12.5px;font-weight:600;color:#9a9aa3;flex:0 0 auto}
+  .lb:not(.split) #lbPaneBase{display:none}
+  .lb.split .lb-cap{display:block}
+  .lb.split #lbPaneMain .lb-cap{color:#e7e7ea}
+  .lb.split .lb-pane img{max-height:74vh;max-width:min(420px,42vw)}
+  .lb-nav{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.1);color:#fff;font-size:22px;transition:.12s}
+  .lb-nav:hover{background:rgba(255,255,255,.2)}
+  .lb-foot{color:#9a9aa3;font-size:12.5px;text-align:center;padding:4px 20px 16px;flex:0 0 auto}
+  .lb-foot .now{color:#e7e7ea;font-weight:600}
+  .lb-foot .hint{color:#74747e;margin-left:10px}
+  @media(max-width:600px){.lb-nav{width:42px;height:42px}.lb-pane img{max-width:90vw}}
+</style>
+</head>
+<body class="size-m">
+
+<header class="page">
+  <div class="hero">
+    <div class="hero-main">
+      <div class="eyebrow">Visual Screen Inventory</div>
+      <h1>WIT Fitness <span class="os">iOS</span></h1>
+      <p class="lede">Every screen, overlay and interactive state, grouped by the flows users walk through and captured per build for visual diffing.</p>
+      <div class="buildline" id="buildline"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <details class="notcaptured"><summary><b id="notcapCount">0</b> states intentionally not captured</summary><ul id="notcap"></ul></details>
+</header>
+
+<div class="toolbar">
+  <div class="row nav"><nav class="flows" id="nav"></nav></div>
+  <div class="row ctl">
+    <span class="label">Family</span>
+    <div class="chips" id="families"></div>
+  </div>
+  <div class="row ctl">
+    <span class="label">Appearance</span>
+    <div class="seg" id="appearance"></div>
+    <div class="chips" id="status"></div>
+    <span class="spacer"></span>
+    <span class="label" id="runLabel" style="display:none">Run</span>
+    <select class="run" id="run" style="display:none"></select>
+    <span class="label">Layout</span>
+    <div class="seg" id="layout"><button data-l="grouped" class="on">Grouped</button><button data-l="flat">Flat</button></div>
+    <span class="label">Size</span>
+    <div class="seg" id="size"><button data-s="s">S</button><button data-s="m" class="on">M</button><button data-s="l">L</button></div>
+    <span class="count" id="count"></span>
+  </div>
+</div>
+
+<main id="main"></main>
+
+<footer id="footer"></footer>
+
+<div class="lb" id="lb" aria-hidden="true">
+  <div class="lb-top">
+    <span class="lb-title" id="lbTitle"></span>
+    <code id="lbCode"></code>
+    <span class="lb-pos" id="lbPos"></span>
+    <span class="lb-ver">
+      <select id="lbVer" title="Version shown"></select>
+      <button class="lb-blink" id="lbSplit" title="Side-by-side vs previous version (S)">Side-by-side ⊞</button>
+      <button class="lb-blink" id="lbBlink" title="Blink against previous version (B)">Blink ✦</button>
+      <span class="x" id="lbClose" title="Close (Esc)">✕</span>
+    </span>
+  </div>
+  <div class="lb-body">
+    <button class="lb-nav" id="lbPrev" title="Previous screen (←)">‹</button>
+    <div class="lb-stage" id="lbStage">
+      <figure class="lb-pane" id="lbPaneBase"><figcaption class="lb-cap" id="lbCapBase"></figcaption><img id="lbImg2" src="" alt=""></figure>
+      <figure class="lb-pane" id="lbPaneMain"><figcaption class="lb-cap" id="lbCapMain"></figcaption><img id="lbImg" src="" alt=""></figure>
+    </div>
+    <button class="lb-nav" id="lbNext" title="Next screen (→)">›</button>
+  </div>
+  <div class="lb-foot" id="lbFoot"></div>
+</div>
+
+<script src="manifest.js"></script>
+<script>
+(function(){
+  var M = window.WIT_FITNESS_MANIFEST;
+  if(!M){ document.getElementById('main').innerHTML = '<p style="padding:40px;color:#b91c1c">manifest.js not found. Run <code>node generate.mjs</code> first.</p>'; return; }
+
+  var runs = M.runs.slice();              // oldest -> newest
+  var runsDesc = runs.slice().reverse();  // newest -> oldest
+  var currentRun = M.latestRun;
+  var byFlow = {};
+  M.flows.forEach(function(f){ byFlow[f.id] = []; });
+  M.screens.forEach(function(s){ if(byFlow[s.flow]) byFlow[s.flow].push(s); });
+
+  function esc(t){ return (t==null?'':String(t)); }
+  // pick the file to show for a screen at a given run (fallback to newest available <= run, else any)
+  function fileFor(screen, run){
+    if(screen.versions[run]) return screen.versions[run];
+    var idx = runs.indexOf(run);
+    for(var i=idx-1;i>=0;i--){ if(screen.versions[runs[i]]) return screen.versions[runs[i]]; }
+    var any = Object.keys(screen.versions);
+    return any.length ? screen.versions[any[any.length-1]] : null;
+  }
+  function versionRunsOf(screen){ return runs.filter(function(r){ return screen.versions[r]; }); }
+
+  // ---------- header stats + build line ----------
+  var flowCount = M.flows.filter(function(f){ return (byFlow[f.id]||[]).length; }).length;
+  var overlayCount = M.screens.filter(function(s){ return !!s.tag; }).length;
+  // Count screens whose latest run differs from the previous one (set by generate.mjs).
+  var changedHdr = M.screens.filter(function(s){ return s.changedFromPrev; }).length;
+  var statBits = [
+    [M.screens.length, 'Screens'],
+    [flowCount, 'Flows'],
+    [overlayCount, 'Overlays'],
+    [runs.length, runs.length===1 ? 'Run' : 'Runs']
+  ];
+  // A prominent, clickable "Changed" tally so a new capture run's updates are
+  // obvious at a glance and one click away from review (wired below to the filter).
+  if (M.diffAvailable && changedHdr > 0) statBits.push([changedHdr, 'Updated', 'changed']);
+  document.getElementById('stats').innerHTML = statBits.map(function(s){
+    var changed = s[2]==='changed';
+    var cls = 'stat'+(changed?' stat-changed':'');
+    var attr = changed ? ' id="statChanged" role="button" tabindex="0" title="Show only the '+s[0]+' screens updated in '+esc(M.latestRun)+' (vs '+esc(M.previousRun)+')"' : '';
+    return '<div class="'+cls+'"'+attr+'><div class="n">'+s[0]+'</div><div class="l">'+s[1]+'</div></div>';
+  }).join('');
+  var ICON = {
+    build:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+    device:'<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+    date:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    tool:'<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>'
+  };
+  function svgIcon(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'; }
+  function bi(icon, html){ return '<span class="bi">'+svgIcon(ICON[icon])+'<span>'+html+'</span></span>'; }
+  // capture: "name (CODE)"
+  var capM = String(M.capture).match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+  var capName = capM ? capM[1] : M.capture, capCode = capM ? capM[2] : '';
+  // device: "Model · iOS x (Simulator)"
+  var dev = String(M.device), simBadge = '';
+  if(/\(simulator\)/i.test(dev)){ simBadge = ' <span class="badge">Simulator</span>'; dev = dev.replace(/\s*\(simulator\)/i,''); }
+  var devParts = dev.split(/\s*·\s*/);
+  var devHtml = '<b>'+esc(devParts[0])+'</b>'+(devParts[1]?' <span class="mut">'+esc(devParts[1])+'</span>':'')+simBadge;
+  document.getElementById('buildline').innerHTML =
+    bi('build', '<b>'+esc(capName.replace(/^./,function(c){return c.toUpperCase();}))+'</b>'+(capCode?' <code>'+esc(capCode)+'</code>':'')) +
+    bi('device', devHtml) +
+    bi('date', '<span class="mut">Captured</span> <b>'+esc(M.latestRun)+'</b>') +
+    bi('tool', esc(M.driver));
+  document.getElementById('notcap').innerHTML = M.notCaptured.map(function(t){ return '<li>'+t+'</li>'; }).join('');
+  document.getElementById('notcapCount').textContent = M.notCaptured.length;
+
+  // ---------- build sections ----------
+  var main = document.getElementById('main');
+  M.flows.forEach(function(f){
+    var items = byFlow[f.id]||[];
+    if(!items.length) return;
+    var sec = document.createElement('section');
+    sec.className='flow'; sec.id=f.id; sec.dataset.title = f.navTitle || f.title;
+    sec.innerHTML = '<h2><span class="num">'+f.num+'</span> '+esc(f.title)+'</h2><p class="desc">'+esc(f.desc)+'</p>';
+    var grid = document.createElement('div'); grid.className='grid';
+    items.forEach(function(s){
+      var fig = document.createElement('figure');
+      var appr = s.appearance==='dark' ? 'dark' : 'light';
+      fig.className = 'card'+(appr==='dark'?' dark':'');
+      fig.dataset.id = s.id; fig.dataset.family = s.family||'other'; fig.dataset.appearance = appr;
+      fig.dataset.changed = s.changedFromPrev ? '1':'';
+      var nver = versionRunsOf(s).length;
+      var badges = '';
+      if(nver>1) badges += '<span class="vbadge">v'+nver+'</span>';
+      var tag = s.tag ? ' <span class="tag '+(s.tagClass||'modal')+'">'+esc(s.tag)+'</span>' : '';
+      fig.innerHTML =
+        '<div class="shot"><img loading="lazy" src="'+fileFor(s,currentRun)+'" alt="'+esc(s.title)+'">'+
+        (badges?'<div class="badges">'+badges+'</div>':'')+'<span class="zoom">⤢</span></div>'+
+        '<figcaption><span class="title">'+esc(s.title)+tag+'</span>'+
+        '<span class="state">'+esc(s.state)+'</span><code>'+esc(s.route)+'</code></figcaption>';
+      grid.appendChild(fig);
+    });
+    sec.appendChild(grid); main.appendChild(sec);
+  });
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll('figure.card'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section.flow'));
+  var byId = {}; M.screens.forEach(function(s){ byId[s.id]=s; });
+
+  // ---------- nav ----------
+  var nav = document.getElementById('nav');
+  sections.forEach(function(s){
+    var n = s.querySelectorAll('figure.card').length;
+    var a = document.createElement('a'); a.href='#'+s.id; a.dataset.target=s.id;
+    a.innerHTML = s.querySelector('h2 .num').textContent.trim()+' · '+s.dataset.title+' <span class="c">'+n+'</span>';
+    nav.appendChild(a);
+  });
+  var navLinks = Array.prototype.slice.call(nav.querySelectorAll('a'));
+
+  // ---------- facets: family + appearance + changed ----------
+  var changedTotal = cards.filter(function(c){return c.dataset.changed;}).length;
+  var famCounts = {}; cards.forEach(function(c){ famCounts[c.dataset.family]=(famCounts[c.dataset.family]||0)+1; });
+  var famOrder = (M.familyOrder && M.familyOrder.length) ? M.familyOrder.slice() : Object.keys(famCounts);
+  Object.keys(famCounts).forEach(function(k){ if(famOrder.indexOf(k)<0) famOrder.push(k); }); // any unlisted families last
+  var famLabels = M.familyLabels || {};
+  var darkCount = cards.filter(function(c){return c.dataset.appearance==='dark';}).length;
+  var lightCount = cards.length - darkCount;
+
+  var state = { family:'all', appearance:'all', changed:false };
+  var countEl = document.getElementById('count');
+  function setOn(wrap,btn){ Array.prototype.forEach.call(wrap.children,function(x){ x.classList.toggle('on', x===btn); }); }
+  function chip(wrap,key,label,count,active){
+    var b=document.createElement('button'); b.dataset.k=key; if(active)b.classList.add('on');
+    b.innerHTML = label + (count!=null ? ' <span class="c">'+count+'</span>' : ''); wrap.appendChild(b); return b;
+  }
+
+  // family chips
+  var famWrap=document.getElementById('families');
+  chip(famWrap,'all','All',cards.length,true);
+  famOrder.forEach(function(f){ if(famCounts[f]) chip(famWrap,f,famLabels[f]||f,famCounts[f],false); });
+  famWrap.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b)return; state.family=b.dataset.k; setOn(famWrap,b); apply(); });
+
+  // appearance segmented
+  var apWrap=document.getElementById('appearance');
+  var apDefs=[['all','All']]; if(lightCount)apDefs.push(['light','Light']); if(darkCount)apDefs.push(['dark','Dark']);
+  apDefs.forEach(function(d,i){ var b=document.createElement('button'); b.dataset.k=d[0]; if(i===0)b.classList.add('on'); b.textContent=d[1]; apWrap.appendChild(b); });
+  apWrap.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b)return; state.appearance=b.dataset.k; setOn(apWrap,b); apply(); });
+
+  // changed status toggle (only when diffs were computed)
+  if(M.diffAvailable && changedTotal>0){
+    var stWrap=document.getElementById('status');
+    var cb=chip(stWrap,'changed','Changed',changedTotal,false);
+    var hdrChanged=document.getElementById('statChanged');
+    function setChanged(on){
+      state.changed=on;
+      cb.classList.toggle('on',on);
+      if(hdrChanged) hdrChanged.classList.toggle('active',on);
+      apply();
+    }
+    cb.addEventListener('click',function(){ setChanged(!state.changed); });
+    // Header "Updated" tally mirrors and drives the same filter, then jumps to the top.
+    if(hdrChanged) hdrChanged.addEventListener('click',function(){
+      var turningOn=!state.changed;
+      setChanged(turningOn);
+      if(turningOn) window.scrollTo({top:0,behavior:'smooth'});
+    });
+  }
+
+  function apply(){
+    var shown=0;
+    cards.forEach(function(c){
+      var ok = (state.family==='all' || c.dataset.family===state.family)
+            && (state.appearance==='all' || c.dataset.appearance===state.appearance)
+            && (!state.changed || !!c.dataset.changed);
+      c.classList.toggle('hide',!ok); if(ok)shown++;
+    });
+    sections.forEach(function(s){ s.classList.toggle('empty', s.querySelectorAll('figure.card:not(.hide)').length===0); });
+    countEl.innerHTML='Showing <b>'+shown+'</b> of '+cards.length;
+    buildVisible();
+  }
+
+  // ---------- size ----------
+  document.querySelectorAll('#size button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('#size button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      document.body.classList.remove('size-s','size-m','size-l');
+      document.body.classList.add('size-'+b.dataset.s); // classList, not className, so it preserves the layout (flat) class
+    });
+  });
+
+  // ---------- layout: grouped vs flat ----------
+  document.querySelectorAll('#layout button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('#layout button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); document.body.classList.toggle('flat', b.dataset.l==='flat');
+    });
+  });
+
+  // ---------- run selector (only when >1 run) ----------
+  if(runs.length>1){
+    var rl=document.getElementById('runLabel'), rs=document.getElementById('run');
+    rl.style.display=''; rs.style.display='';
+    runsDesc.forEach(function(r,i){ var o=document.createElement('option'); o.value=r; o.textContent=r+(i===0?' (latest)':''); rs.appendChild(o); });
+    rs.value=currentRun;
+    rs.addEventListener('change',function(){
+      currentRun=rs.value;
+      cards.forEach(function(c){ c.querySelector('img').src = fileFor(byId[c.dataset.id], currentRun); });
+    });
+  }
+
+  // ---------- scroll spy ----------
+  var spy=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ navLinks.forEach(function(l){l.classList.toggle('active',l.dataset.target===e.target.id);}); } });
+  },{rootMargin:'-45% 0px -50% 0px',threshold:0});
+  sections.forEach(function(s){ spy.observe(s); });
+
+  // ---------- lightbox + blink ----------
+  var lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'),
+      lbTitle=document.getElementById('lbTitle'), lbCode=document.getElementById('lbCode'),
+      lbPos=document.getElementById('lbPos'), lbFoot=document.getElementById('lbFoot'),
+      lbVer=document.getElementById('lbVer'), lbBlink=document.getElementById('lbBlink'),
+      lbSplit=document.getElementById('lbSplit'), lbImg2=document.getElementById('lbImg2'),
+      lbCapMain=document.getElementById('lbCapMain'), lbCapBase=document.getElementById('lbCapBase');
+  var visible=[], idx=0, screen=null, verRuns=[], verIdx=0, blinkTimer=null, blinkB=false, splitOn=false;
+
+  function buildVisible(){ visible=cards.filter(function(c){return !c.classList.contains('hide');}); }
+  function stopBlink(){ if(blinkTimer){clearInterval(blinkTimer);blinkTimer=null;} lbBlink.classList.remove('on'); }
+  function stopSplit(){ splitOn=false; lb.classList.remove('split'); lbSplit.classList.remove('on'); }
+  function renderFoot(){
+    if(verRuns.length<2){ lbFoot.innerHTML='<span class="now">'+(verRuns[0]||'·')+'</span> · only one capture run for this screen <span class="hint">collect more runs to enable blink</span>'; return; }
+    var primary=verRuns[verIdx], baseline=verRuns[verIdx+1]||verRuns[verIdx-1];
+    if(splitOn){
+      lbFoot.innerHTML='Side-by-side <span class="now">'+primary+'</span> vs '+baseline+' <span class="hint">S = exit · ↑/↓ = version · ←/→ = screen</span>';
+    } else if(blinkTimer){
+      lbFoot.innerHTML='Blinking <span class="now">'+(blinkB?baseline:primary)+'</span> · '+primary+' ⇄ '+baseline+' <span class="hint">press B or Blink to stop</span>';
+    } else {
+      lbFoot.innerHTML='<span class="now">'+primary+'</span> vs '+baseline+' <span class="hint">B = blink · S = side-by-side · ↑/↓ = version · ←/→ = screen</span>';
+    }
+  }
+  function showVer(){
+    var run=verRuns[verIdx]; lbVer.value=run; lbImg.src=screen.versions[run];
+    if(splitOn && verRuns.length>1){
+      var baseline=verRuns[verIdx+1]||verRuns[verIdx-1];
+      lbImg2.src=screen.versions[baseline];
+      lbCapBase.textContent=baseline; lbCapMain.textContent=run; // run names are dates; the selected pane is highlighted via CSS
+    }
+    renderFoot();
+  }
+  function loadScreen(card){
+    // Carry the comparison state across screen navigation: the selected version
+    // (by run label) and side-by-side mode persist onto the next screen when it
+    // has the same run available, instead of resetting to the default view.
+    var wantRun = (screen && verRuns.length) ? verRuns[verIdx] : currentRun;
+    var wantSplit = splitOn;
+    stopBlink(); stopSplit();
+    screen=byId[card.dataset.id];
+    verRuns=versionRunsOf(screen).slice().reverse(); // newest first
+    var wi = verRuns.indexOf(wantRun);
+    verIdx = wi>=0 ? wi : Math.max(0, verRuns.indexOf(currentRun));
+    if(verIdx<0) verIdx=0;
+    lbTitle.textContent=screen.title; lbCode.textContent=screen.route;
+    lbPos.textContent=(idx+1)+' / '+visible.length;
+    lbVer.innerHTML=verRuns.map(function(r,i){return '<option value="'+r+'">'+r+(i===0?' (latest)':'')+'</option>';}).join('');
+    lbBlink.disabled = verRuns.length<2;
+    lbSplit.disabled = verRuns.length<2;
+    if(wantSplit && verRuns.length>1) setSplit(true); else showVer();
+  }
+  function show(i){ if(!visible.length)return; idx=(i+visible.length)%visible.length; loadScreen(visible[idx]); }
+  function open(card){ buildVisible(); show(visible.indexOf(card)); lb.classList.add('open'); lb.setAttribute('aria-hidden','false'); }
+  function close(){ stopBlink(); lb.classList.remove('open'); lb.setAttribute('aria-hidden','true'); lbImg.src=''; lbImg2.src=''; }
+  function setSplit(on){
+    splitOn = on && verRuns.length>1;
+    lb.classList.toggle('split', splitOn);
+    lbSplit.classList.toggle('on', splitOn);
+    showVer();
+  }
+  function toggleSplit(){
+    if(verRuns.length<2) return;
+    if(blinkTimer) stopBlink();        // blink and side-by-side are mutually exclusive
+    setSplit(!splitOn);
+  }
+  function toggleBlink(){
+    if(verRuns.length<2) return;
+    if(blinkTimer){ stopBlink(); showVer(); renderFoot(); return; }
+    stopSplit();                       // blink and side-by-side are mutually exclusive
+    lbBlink.classList.add('on'); blinkB=false;
+    var primary=verRuns[verIdx], baseline=verRuns[verIdx+1]||verRuns[verIdx-1];
+    blinkTimer=setInterval(function(){ blinkB=!blinkB; lbImg.src=screen.versions[blinkB?baseline:primary]; renderFoot(); },650);
+    renderFoot();
+  }
+
+  cards.forEach(function(c){ c.querySelector('.shot').addEventListener('click',function(){ open(c); }); });
+  document.getElementById('lbClose').addEventListener('click',close);
+  document.getElementById('lbPrev').addEventListener('click',function(){show(idx-1);});
+  document.getElementById('lbNext').addEventListener('click',function(){show(idx+1);});
+  lbBlink.addEventListener('click',toggleBlink);
+  lbSplit.addEventListener('click',toggleSplit);
+  lbVer.addEventListener('change',function(){ stopBlink(); verIdx=verRuns.indexOf(lbVer.value); showVer(); });
+  lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    else if(e.key==='ArrowLeft')show(idx-1);
+    else if(e.key==='ArrowRight')show(idx+1);
+    else if(e.key==='ArrowUp'){ if(verRuns.length>1){stopBlink();verIdx=(verIdx-1+verRuns.length)%verRuns.length;showVer();} e.preventDefault(); }
+    else if(e.key==='ArrowDown'){ if(verRuns.length>1){stopBlink();verIdx=(verIdx+1)%verRuns.length;showVer();} e.preventDefault(); }
+    else if(e.key==='b'||e.key==='B'){ toggleBlink(); }
+    else if(e.key==='s'||e.key==='S'){ toggleSplit(); }
+  });
+
+  // ---------- footer ----------
+  document.getElementById('footer').innerHTML =
+    'WIT Fitness visual screen inventory · '+M.screens.length+' screens across '+M.flows.length+' flows · capture runs: '+runs.join(', ')+
+    ' · manifest-driven (edit screens.meta.json, then <code>node generate.mjs</code>).';
+
+  // init
+  apply();
+})();
+</script>
+</body>
+</html>
